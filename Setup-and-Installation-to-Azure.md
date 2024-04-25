@@ -2,6 +2,9 @@
 * If you do not already have an Azure B2C Tenant setup, follow the instructions from the [Microsoft Docs](https://learn.microsoft.com/en-us/azure/active-directory-b2c/tutorial-create-tenant) to setup your Azure B2C Tenant.
 * You will need a user with Global Administrator rights to your Azure Entra tenant, and the Azure B2C Tenant for this setup.
 * You will need an Azure Subscription that you have contributor rights to.
+* .NET 8 CLI
+* Entity Framework Core 8 Tools
+* Powershell 7+ recommended, or any other modern terminal, like Microsoft Terminal (Do not use Command Prompt)
 
 _Disclaimer_
 
@@ -34,9 +37,25 @@ Next up, we need to Allow the application to impersonate the user to access the 
 * Click `Add a scope` from the page, to add a new scope to the API.
 * The scope name is `user_impersonation`, and you should set a consent name and description that matches. This allows Admins to access the IdentityExperienceFramework portion for managing and onboarding users to your SaaS application.
 
-Finally, we need to add several URls to the Authentication section of your B2C app registration. This can be done after you've deployed the application if you have not planned out the URL's you will need. You should have 2 URL's ready for your applications, and we are going to add them to this page.
+Next up, we need to add several URls to the Authentication section of your B2C app registration. This can be done after you've deployed the application if you have not planned out the URL's you will need. You should have 2 URL's ready for your applications, and we are going to add them to this page.
 * Click `Add a platform` and select `Web` from the popup.
 * In the Redirect URI's, you want to add the following URL's:
    * URL for the AzureB2C.Blazor app - ie: `https://blazorb2cdemo.azurewebsites.net/signin-oidc`
    * URL for the AzureB2C.AuthApi app - ie: `http://b2cauthdemo.azurewebsites.net/signin-oidc`
 * Scroll down and under the `Implicit grant and hybrid flows` header, make sure both the `Access tokens` and `ID tokens` checkboxes are selected. Save the app registration.
+
+Finally we need to configure authentication for your application. Head to the `Certificates & secrets` option on the left nav.
+* Click on `New client secret` on the `Client Secrets` tab. _in production environments, we recommend swapping to Certificate authentication. For more information, see [Using Certificates with Microsoft.Identity.Web](https://github.com/AzureAD/microsoft-identity-web/wiki/Using-certificates#using-certificates-with-microsoftidentityweb) for more details and a walkthru!
+* Copy the generated secret to a notepad or somewhere temporary and safe on your local machine, you will need it for later steps. Label it `B2C_Client_Secret` as we will refer to it as such in later stages.
+* Head to the overview page for your app registration, copy the `Application (client) ID` and place it in the same note, label it `B2C_Client_ID`, as we will refer to this later as well.
+
+## Configure your Azure SQL Database
+* Follow the [Azure Quickstart](https://learn.microsoft.com/en-us/azure/azure-sql/database/single-database-create-quickstart?view=azuresql&tabs=azure-portal) guide to deploy an Azure SQL Database. Size it as small as you wish, as this application is meant for demo purposes only. Recommend using Azure Entra authentication only, but the solution will work with SQL Server accounts as well.
+* Ensure your database is accessible from your machine, either thru a VPN, Private Endpoint, or Public IP. Check with your Azure Security team for assistance if you have questions.
+* In the `Connection Strings` page, copy the appropriate connection string for your authentication method.
+* Open the `appsettings.json` in the `src/AzureB2C.Data.Migrator` project (or using Visual Studio 2022 / Rider, open your user secrets file for the project)
+* Paste your connection string in the "ConnectionStrings:IdentityDatabase" connection string setting.
+* Open your Terminal of choice, and navigate to the Migrator project folder. It should be in `{solution_root}/src/AzureB2C.Data.Migrator`
+* Run `dotnet run -- migrate`
+
+This should setup the database in your Azure SQL database instance that you configured in the appsettings.json / secrets.json file. Once this is complete, you are ready to setup your applications.
