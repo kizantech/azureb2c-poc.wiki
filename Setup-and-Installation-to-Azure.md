@@ -1,0 +1,42 @@
+# Prerequisites & Requirements
+* If you do not already have an Azure B2C Tenant setup, follow the instructions from the [Microsoft Docs](https://learn.microsoft.com/en-us/azure/active-directory-b2c/tutorial-create-tenant) to setup your Azure B2C Tenant.
+* You will need a user with Global Administrator rights to your Azure Entra tenant, and the Azure B2C Tenant for this setup.
+* You will need an Azure Subscription that you have contributor rights to.
+
+_Disclaimer_
+
+_This application was built as a proof of concept for a multi-tenant, single host portal that allows users to utilize Single-Sign-On from any supported Social account, or Azure B2B, to login to a multi-tenant segregated Blazor application. As it is a proof-of-concept, many security best practices are not implemented. Because of this, we do recommend that you use this as a *starting point*, but do not leave this deployed to a production environment as is. Please see the [Microsoft Guidelines](https://learn.microsoft.com/en-us/aspnet/core/security/?view=aspnetcore-8.0) for hardening .NET 8 Blazor and web applications._
+
+## Setting up the Azure B2C Configuration
+* Swap over to your Azure B2C tenant using the `Switch Directories` menu
+* From the base dashboard, search under resources for "Azure AD B2C", and select the icon (it may also be on your dashboard)
+
+_This is the Azure AD B2C Management dashboard. We will further refer to this as the Azure B2C portal, or dashboard in this walkthru. From here we will be doing all of the configuration needed for the Azure B2C portion of the application._
+
+* Head to the "App Registrations" nav item under the "Manage" section on the left nav
+
+Here we need to create a new app registration. This will be the app registration that is presented to users to authenticate against in your SaaS application. Select the `New Registration` button in the top toolbar.
+![image](https://github.com/kizantech/azureb2c-poc/assets/1055990/93d7dc2f-f4ec-48d1-b3f6-0af60453539c)
+Here we are going to configure several options. Name the application with a name that makes sense to you and your users. This is the display name that will show up in several pages, so don't use internal code names, prefixes, or anything you wouldn't want your users to see.
+
+Under the `Redirect URI` configuration, select `Single-page application (SPA)` from the drop down. In the URL box, we are going to add your B2C redirect URL for interacting with Azure B2C app flows with social providers: `https://{domain}.b2clogin.com/{domain}.onmicrosoft.com/oauth2/authresp`. Replace the `{domain}` place holders with your Azure B2C domain name.
+
+* Create the App Registration, and then navigate to the `API Permissions` option on the left nav, under the `Manage` section. We need to add a permission and grant it for all users in the directory. 
+* Click the `Add a permission` button, and select the `Microsoft Graph` option from the `Microsoft APIs` tab in the nav that appears. 
+* Select the `Application permissions` option, and then search for `User.ReadWrite.All`. Ensure the box is checked. 
+* Then select the `Delegated Permissions` option, and ensure `offline_access` and `openid` options are checked.
+* Select Add Permissions to add these permissions to your app registration.
+* Click the `Grant admin consent for {Domain Name}` button to approve and grant these permissions for your application.
+
+Next up, we need to Allow the application to impersonate the user to access the Graph. So head to the `Expose an API` option on the left nav.
+* Select `Add` next to the "Application ID URI` at the top of the screen.
+* The default option here is fine, you can select Save from the menu that pops up.
+* Click `Add a scope` from the page, to add a new scope to the API.
+* The scope name is `user_impersonation`, and you should set a consent name and description that matches. This allows Admins to access the IdentityExperienceFramework portion for managing and onboarding users to your SaaS application.
+
+Finally, we need to add several URls to the Authentication section of your B2C app registration. This can be done after you've deployed the application if you have not planned out the URL's you will need. You should have 2 URL's ready for your applications, and we are going to add them to this page.
+* Click `Add a platform` and select `Web` from the popup.
+* In the Redirect URI's, you want to add the following URL's:
+   * URL for the AzureB2C.Blazor app - ie: `https://blazorb2cdemo.azurewebsites.net/signin-oidc`
+   * URL for the AzureB2C.AuthApi app - ie: `http://b2cauthdemo.azurewebsites.net/signin-oidc`
+* Scroll down and under the `Implicit grant and hybrid flows` header, make sure both the `Access tokens` and `ID tokens` checkboxes are selected. Save the app registration.
