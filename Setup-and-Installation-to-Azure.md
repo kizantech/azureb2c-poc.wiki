@@ -122,3 +122,5 @@ On the Blazor Web App, go to the Configuration Page, and set the following setti
 |AzureAdB2C__B2cExtensionsAppClientId| `B2C_ExtensionId` from your notes |
 |AzureAdB2C__B2cCorsDomain| {b2cdomain}.b2clogin.com |
 |ConnectionStrings__IdentityDatabase| Database connection string from above |
+|Finbuckle__MultiTenant__Stores__ConfigurationStore__Defaults__ConnectionString| Database connection string from above |
+|ClaimSettings__TenantIdClaimType| `extension_CustomerId`, replace the CustomerId value with whatever you named the Attribute |
