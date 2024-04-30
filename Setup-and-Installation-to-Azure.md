@@ -59,3 +59,10 @@ Finally we need to configure authentication for your application. Head to the `C
 * Run `dotnet run -- migrate`
 
 This should setup the database in your Azure SQL database instance that you configured in the appsettings.json / secrets.json file. Once this is complete, you are ready to setup your applications.
+
+## Configuring the Azure Web Apps
+* There are 2 webapps that need to be deployed with the solution. Dockerfile builds are available if you have an Azure Container Registry setup for deployment. This documentation will assume you are not using containerized deployments, and will walk through using Visual Studio 2022. For automated deployments using Azure Pipelines, see the [Microsoft Docs](https://learn.microsoft.com/en-us/azure/app-service/deploy-azure-pipelines?tabs=yaml)
+* You will need 2 Azure Web App resources. They should be configured as follows:
+![image](https://github.com/kizantech/azureb2c-poc/assets/1055990/bad7d686-9e42-4436-b4e6-638272cf3fd2)
+* On the Deployment page, you will need to enable "Basic Authentication" to allow for deployment using Visual Studio.
+* Once the two web apps are created, deploy them using Visual Studio 2022 by following the instructions available here: [Deploy a web app using Visual Studio 2022](https://learn.microsoft.com/en-us/azure/app-service/quickstart-dotnetcore?tabs=net70&pivots=development-environment-vs) or if you want to use the Azure CLI, you can follow these instructions once you've published to zip using visual studio 2022, to deploy the ZIP file: [Deploy using ZIP](https://learn.microsoft.com/en-us/azure/app-service/deploy-zip?tabs=cli)
