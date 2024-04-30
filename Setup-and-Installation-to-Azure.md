@@ -66,3 +66,19 @@ This should setup the database in your Azure SQL database instance that you conf
 ![image](https://github.com/kizantech/azureb2c-poc/assets/1055990/bad7d686-9e42-4436-b4e6-638272cf3fd2)
 * On the Deployment page, you will need to enable "Basic Authentication" to allow for deployment using Visual Studio.
 * Once the two web apps are created, deploy them using Visual Studio 2022 by following the instructions available here: [Deploy a web app using Visual Studio 2022](https://learn.microsoft.com/en-us/azure/app-service/quickstart-dotnetcore?tabs=net70&pivots=development-environment-vs) or if you want to use the Azure CLI, you can follow these instructions once you've published to zip using visual studio 2022, to deploy the ZIP file: [Deploy using ZIP](https://learn.microsoft.com/en-us/azure/app-service/deploy-zip?tabs=cli)
+
+### Setup of the App Settings
+On the API Web app, go to the Configuration page, and set the following settings:
+
+| Setting Name | Setting Value |
+|----|----|
+|AzureAdB2C__Instance| https://{b2cdomain}.b2clogin.com/tfp/ |
+|AzureAdB2C__ClientId| GUID Client Id from Azure B2C App Reg |
+|AzureAdB2C__ClientSecret| Client Secret for Azure B2C App Reg |
+|AzureAdB2C__Domain | {b2cdomain}.onmicrosoft.com |
+|AzureAdB2C__SignUpSignInPolicyId| Policy ID of the Sign-up / Sign-in Policy you created |
+|AzureAdB2C__ResetPasswordPolicyId| * Optional policy id |
+|AzureAdB2C__EditProfilePolicyId| * Optional Policy id |
+|AzureAdB2C__B2cExtensionsAppClientId| [Extension Client Id] |
+|AzureAdB2C__B2cCorsDomain| {b2cdomain}.b2clogin.com |
+|ConnectionStrings__IdentityDatabase| Database connection string from above |
