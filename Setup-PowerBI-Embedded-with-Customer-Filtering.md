@@ -183,7 +183,7 @@ In this tutorial, the *appsettings.json* file contains sensitive information, su
 
 ### Get the Microsoft Entra access token and call the Power BI service
 
-In order to embed Power BI content like reports and dashboards, your app needs to get an [Microsoft Entra token](embed-tokens.md#azure-ad-token). To get the token, you need a [configuration object](/javascript/api/overview/powerbi/embed-report#embed-a-new-report).
+In order to embed Power BI content like reports and dashboards, your app needs to get an [Microsoft Entra token](https://learn.microsoft.com/en-us/power-bi/developer/embedded/embed-tokens#azure-ad-token). To get the token, you need a [configuration object](https://learn.microsoft.com/en-us/javascript/api/overview/powerbi/embed-report#embed-a-new-report).
 
 ## Step 4 - Customize the client-side filter
 
@@ -226,9 +226,12 @@ Here you can change the Filter object to set the value as desired. The @Customer
 
 ## Step 6 - Run your application
 
-After you've followed all previous steps, you're ready to run your application. Try running your application, and experiment with the way your Power BI report is embedded. You can use the [Power BI embedded analytics Client APIs]() to enhance your app by using client-side APIs.
+After you've followed all previous steps, you're ready to run your application. Try running your application, and experiment with the way your Power BI report is embedded. You can use the [Power BI embedded analytics Client APIs](https://learn.microsoft.com/en-us/javascript/api/overview/powerbi/) to enhance your app by using client-side APIs.
 
 > [!IMPORTANT]
 > If you used free embed trial tokens for development, you must buy a capacity for production. Until a capacity is purchased, the *Free trial version* banner continues to appear at the top of the embedded report.
 
-When your app is ready, you can [move your embedded app to production]().
+When your app is ready, you can [move your embedded app to production](https://learn.microsoft.com/en-us/power-bi/developer/embedded/move-to-production).
+
+***
+Content licensed from Microsoft under CC 4.0. License and source available [here](https://github.com/MicrosoftDocs/powerbi-docs/)
