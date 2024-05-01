@@ -12,13 +12,13 @@ In this tutorial, you learn how to embed:
 
 ## Prerequisites
 
-* A [Power BI Pro] or [Premium Per User (PPU)] license
+* A [Power BI Pro](https://learn.microsoft.com/en-us/power-bi/enterprise/service-admin-purchasing-power-bi-pro) or [Premium Per User (PPU)](https://learn.microsoft.com/en-us/power-bi/enterprise/service-premium-per-user-faq) license
 
 * A Power BI workspace with a report
 
-* Your own [Microsoft Entra tenant]
+* Your own [Microsoft Entra tenant](https://learn.microsoft.com/en-us/power-bi/developer/embedded/create-an-azure-active-directory-tenant)
 
-* An [Microsoft Entra app]
+* An [Microsoft Entra app](https://learn.microsoft.com/en-us/power-bi/developer/embedded/register-app)
 
 * The Blazor App solution from this repository
 
@@ -34,11 +34,11 @@ In this tutorial, you learn how to embed:
 
 In this tutorial, you use:
 
-* Power BI REST Reports API, to embed the URL and retrieve the embed token.
+* Power BI REST [Reports API](https://learn.microsoft.com/en-us/rest/api/power-bi/reports), to embed the URL and retrieve the embed token.
 
-* [Microsoft Identity Web authentication library]().
+* [Microsoft Identity Web authentication library](https://learn.microsoft.com/en-us/azure/active-directory/develop/microsoft-identity-web).
 
-* [Power BI embedded analytics Client APIs](), to embed the report.
+* [Power BI embedded analytics Client APIs](https://learn.microsoft.com/en-us/javascript/api/overview/powerbi/), to embed the report.
 
 ## Method
 
@@ -58,9 +58,9 @@ To embed Power BI content in an embed-for-your-customers solution, follow these 
 
 ## Step 1 - Configure your Microsoft Entra app and service principal
 
-In this tutorial, you use a service principal to authenticate your web app against Microsoft Entra ID. You also need a Microsoft Entra app, which makes it possible to generate an [Microsoft Entra token]. By using the Microsoft Entra token, your web app can call Power BI REST APIs and embed Power BI items, such as reports, dashboards, and tiles.
+In this tutorial, you use a service principal to authenticate your web app against Microsoft Entra ID. You also need a Microsoft Entra app, which makes it possible to generate an [Microsoft Entra token](https://learn.microsoft.com/en-us/power-bi/developer/embedded/embed-tokens#azure-ad-token). By using the Microsoft Entra token, your web app can call Power BI REST APIs and embed Power BI items, such as reports, dashboards, and tiles.
 
-Follow the [service principal instructions]() to create a Microsoft Entra app and enable the app's service principal to work with your Power BI content.
+Follow the [service principal instructions](https://learn.microsoft.com/en-us/power-bi/developer/embedded/embed-service-principal) to create a Microsoft Entra app and enable the app's service principal to work with your Power BI content.
 
 ## Step 2 - Get the embedding parameter values
 
@@ -75,32 +75,71 @@ To embed your report, you need the following values:
 
 ### Domain and tenant ID
 
-If you don't know your domain or tenant ID, see [Find the Microsoft Entra tenant ID and primary domain name]().
+If you don't know your domain or tenant ID, see [Find the Microsoft Entra tenant ID and primary domain name](https://learn.microsoft.com/en-us/partner-center/find-ids-and-domain-names#find-the-microsoft-azure-ad-tenant-id-and-primary-domain-name).
 
 >[!NOTE]
->To [embed content for a user on a different tenant (guest user)](embedded-troubleshoot.md#azure-ad-token-for-a-different-tenant-guest-user), you need to adjust the `authorityUri` parameter.
+>To [embed content for a user on a different tenant (guest user)](https://learn.microsoft.com/en-us/power-bi/developer/embedded/embedded-troubleshoot#azure-ad-token-for-a-different-tenant-guest-user), you need to adjust the `authorityUri` parameter.
 
 ### Client ID
 
-[!INCLUDE[Get the client ID](../../includes/embed-tutorial-client-id.md)]
+To get the client ID GUID (also know as application ID), follow these steps:
+
+1. Log into [Microsoft Azure](https://ms.portal.azure.com/#allservices).
+
+1. Search for App registrations and select the App registrations link.
+
+1. Select the Microsoft Entra app you're using for embedding your Power BI content.
+
+1. From the Overview section, copy the Application (client) ID GUID.
 
 ### Client secret
 
-[!INCLUDE[Get the client secret](../../includes/embed-tutorial-client-secret.md)]
+To get the client secret, follow these steps:
 
-### Workspace ID
+1. Log into [Microsoft Azure](https://ms.portal.azure.com/#allservices).
 
-[!INCLUDE[Get the workspace ID](../../includes/embed-tutorial-workspace-id.md)]
+1. Search for **App registrations** and select the **App registrations** link.
+
+1. Select the Microsoft Entra app you're using for embedding your Power BI content.
+
+1. Under **Manage**, select **Certificates & secrets**.
+
+1. Under **Client secrets**, select **New client secret**.
+
+1. In the **Add a client secret** pop-up window, provide a description for your application secret, select when the application secret expires, and select Add.
+
+1. From the **Client secrets** section, copy the string in the **Value** column of the newly created application secret. The client secret value is your _client ID_.
 
 >[!NOTE]
->To get the workspace ID programmatically, use the [Get Groups](/rest/api/power-bi/groups/getgroups) API.
+>Make sure you copy the client secret value when it first appears. After navigating away from this page, the client secret will be hidden and you'll not be able to retrieve its value.
+
+### Workspace ID
+To get the workspace ID GUID, follow these steps:
+
+1. Sign in to Power BI service.
+
+1. Open the report you want to embed.
+
+1. Copy the GUID from the URL. The GUID is the number between **/groups/** and **/reports/**.
+![image](https://github.com/kizantech/azureb2c-poc/assets/1055990/79e325d1-a4c1-46c6-8783-dfb042218ddc)
+
+>[!NOTE]
+>To get the workspace ID programmatically, use the [Get Groups](https://learn.microsoft.com/en-us/rest/api/power-bi/groups/getgroups) API.
 
 ### Report ID
 
-[!INCLUDE[Get the report ID](../../includes/embed-tutorial-report-id.md)]
+To get the report ID GUID, follow these steps:
+
+1. Sign in to Power BI service.
+
+1. Open the report you want to embed.
+
+1. Copy the GUID from the URL. The GUID is the number between the **/reports/** and **/ReportSection**.
+
+![image](https://github.com/kizantech/azureb2c-poc/assets/1055990/2c6d47fa-e30f-4226-b2ce-50cf992a988d)
 
 >[!NOTE]
->To get the report ID programmatically, use the [Get Reports In Group](/rest/api/power-bi/reports/getreportsingroup) API.
+>To get the report ID programmatically, use the [Get Reports In Group](https://learn.microsoft.com/en-us/rest/api/power-bi/reports/getreportsingroup) API.
 
 ## Step 3 - Setup server-side authentication
 
