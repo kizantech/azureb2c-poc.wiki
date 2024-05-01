@@ -155,7 +155,7 @@ In this tutorial, the *appsettings.json* file contains sensitive information, su
 
 2. Change the following code in *appsettings.json*:
 
-    ```json
+```javascript
 "AzureAd": {
   "AuthenticationMode": "ServicePrincipal", // set to ServicePrincipal for App Reg, or MasterUser for PBI username / password
   "AuthorityUrl": "https://login.microsoftonline.com/organizations/",
@@ -170,7 +170,7 @@ In this tutorial, the *appsettings.json* file contains sensitive information, su
   "WorkspaceId": "", // set to your PowerBI workspace ID
   "ReportId": "" // Set to the Report ID of your desired Report
 },
-    ```
+```
 
 3. Fill in the embedding parameter values obtained from [Step 2 - Get the embedding parameter values](#step-2---get-the-embedding-parameter-values).
 
