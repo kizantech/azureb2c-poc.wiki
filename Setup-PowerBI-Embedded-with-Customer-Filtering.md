@@ -180,12 +180,6 @@ In this tutorial, the *appsettings.json* file contains sensitive information, su
     * `WorkspaceId` - [Workspace Id](#workspace-id)
     * `ReportId` - [Report Id](#report-id)
 
-<a name='get-the-azure-ad-access-token-and-call-the-power-bi-service'></a>
-
-### Get the Microsoft Entra access token and call the Power BI service
-
-In order to embed Power BI content like reports and dashboards, your app needs to get an [Microsoft Entra token](https://learn.microsoft.com/en-us/power-bi/developer/embedded/embed-tokens#azure-ad-token). To get the token, you need a [configuration object](https://learn.microsoft.com/en-us/javascript/api/overview/powerbi/embed-report#embed-a-new-report).
-
 ## Step 4 - Customize the client-side filter
 
 For client-side implementation, you need to create or modify the files that are listed in the following table:
