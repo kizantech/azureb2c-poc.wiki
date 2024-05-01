@@ -174,10 +174,11 @@ In this tutorial, the *appsettings.json* file contains sensitive information, su
 
 3. Fill in the embedding parameter values obtained from [Step 2 - Get the embedding parameter values](#step-2---get-the-embedding-parameter-values).
 
-    * `Domain` - [Domain and tenant ID](#domain-and-tenant-id)
     * `TenantId` - [Domain and tenant ID](#domain-and-tenant-id)
     * `ClientId` - [Client ID](#client-id)
     * `ClientSecret` - [Client secret](#client-secret)
+    * `WorkspaceId` - [Workspace Id](#workspace-id)
+    * `ReportId` - [Report Id](#report-id)
 
 <a name='get-the-azure-ad-access-token-and-call-the-power-bi-service'></a>
 
