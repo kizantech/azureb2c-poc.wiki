@@ -1,14 +1,3 @@
----
-title: Embed Power BI report in a Power BI embedded analytics application for your customers
-description: Learn how to embed a Power BI report in a Power BI embedded analytics application for your customers with this tutorial.
-author: mberdugo
-ms.author: monaberdugo
-ms.topic: tutorial
-ms.service: powerbi
-ms.subservice: powerbi-developer
-ms.date: 11/08/2022
----
-
 # Tutorial: Embed a Power BI report in an application for your customers
 
 In this tutorial, you learn how to embed a Power BI report in our sample .NET 8.0 Blazor application, as part of the *embed-for-your-customers* (also known as an *app-owns-data*) solution. In an embed-for-your-customers solution, your app users don't need to sign in to Power BI or have a Power BI license.
