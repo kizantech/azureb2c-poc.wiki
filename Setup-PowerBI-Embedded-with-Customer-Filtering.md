@@ -1,0 +1,208 @@
+---
+title: Embed Power BI report in a Power BI embedded analytics application for your customers
+description: Learn how to embed a Power BI report in a Power BI embedded analytics application for your customers with this tutorial.
+author: mberdugo
+ms.author: monaberdugo
+ms.topic: tutorial
+ms.service: powerbi
+ms.subservice: powerbi-developer
+ms.date: 11/08/2022
+---
+
+# Tutorial: Embed a Power BI report in an application for your customers
+
+In this tutorial, you learn how to embed a Power BI report in our sample .NET 8.0 Blazor application, as part of the *embed-for-your-customers* (also known as an *app-owns-data*) solution. In an embed-for-your-customers solution, your app users don't need to sign in to Power BI or have a Power BI license.
+
+In this tutorial, you learn how to embed:
+
+>[!div class="checklist"]
+>
+>* A Power BI report.
+>* In an embed-for-your-customers app.
+>* By using a *service principal*.
+>* By using .NET 8.0 / Blazor Server Side.
+>* With the `Microsoft.Identity.Web` library (this library is also supported in .NET Core).
+
+## Prerequisites
+
+* A [Power BI Pro] or [Premium Per User (PPU)] license
+
+* A Power BI workspace with a report
+
+* Your own [Microsoft Entra tenant]
+
+* An [Microsoft Entra app]
+
+* The Blazor App solution from this repository
+
+* [.NET Core 8 SDK](https://dotnet.microsoft.com/download/dotnet-core) or later
+
+* An integrated development environment (IDE). We recommend one of the following IDEs:
+
+  * [Visual Studio](https://visualstudio.microsoft.com/).
+
+  * [Visual Studio Code](https://code.visualstudio.com/) with the [C# extension](https://code.visualstudio.com/docs/languages/csharp)
+
+## Resources
+
+In this tutorial, you use:
+
+* Power BI REST Reports API, to embed the URL and retrieve the embed token.
+
+* [Microsoft Identity Web authentication library]().
+
+* [Power BI embedded analytics Client APIs](), to embed the report.
+
+## Method
+
+To embed Power BI content in an embed-for-your-customers solution, follow these steps:
+
+1. [Configure your Microsoft Entra app and service principal](#step-1---configure-your-azure-ad-app-and-service-principal).
+
+2. [Get the embedding parameter values](#step-2---get-the-embedding-parameter-values).
+
+3. [Setup server side authentication](#step-3---setup-server-side-authentication).
+
+4. [Customize the client side filter](#step-4---customize-the-client-side-filter).
+
+5. [Run your application](#step-6---run-your-application).
+
+<a name='step-1---configure-your-azure-ad-app-and-service-principal'></a>
+
+## Step 1 - Configure your Microsoft Entra app and service principal
+
+In this tutorial, you use a service principal to authenticate your web app against Microsoft Entra ID. You also need a Microsoft Entra app, which makes it possible to generate an [Microsoft Entra token]. By using the Microsoft Entra token, your web app can call Power BI REST APIs and embed Power BI items, such as reports, dashboards, and tiles.
+
+Follow the [service principal instructions]() to create a Microsoft Entra app and enable the app's service principal to work with your Power BI content.
+
+## Step 2 - Get the embedding parameter values
+
+To embed your report, you need the following values:
+
+* [Domain](#domain-and-tenant-id)
+* [Tenant ID](#domain-and-tenant-id)
+* [Client ID](#client-id)
+* [Client secret](#client-secret)
+* [Workspace ID](#workspace-id)
+* [Report ID](#report-id)
+
+### Domain and tenant ID
+
+If you don't know your domain or tenant ID, see [Find the Microsoft Entra tenant ID and primary domain name]().
+
+>[!NOTE]
+>To [embed content for a user on a different tenant (guest user)](embedded-troubleshoot.md#azure-ad-token-for-a-different-tenant-guest-user), you need to adjust the `authorityUri` parameter.
+
+### Client ID
+
+[!INCLUDE[Get the client ID](../../includes/embed-tutorial-client-id.md)]
+
+### Client secret
+
+[!INCLUDE[Get the client secret](../../includes/embed-tutorial-client-secret.md)]
+
+### Workspace ID
+
+[!INCLUDE[Get the workspace ID](../../includes/embed-tutorial-workspace-id.md)]
+
+>[!NOTE]
+>To get the workspace ID programmatically, use the [Get Groups](/rest/api/power-bi/groups/getgroups) API.
+
+### Report ID
+
+[!INCLUDE[Get the report ID](../../includes/embed-tutorial-report-id.md)]
+
+>[!NOTE]
+>To get the report ID programmatically, use the [Get Reports In Group](/rest/api/power-bi/reports/getreportsingroup) API.
+
+## Step 3 - Setup server-side authentication
+
+Setup the server-side authentication in your app by creating or modifying the files in the following table.
+
+|File                 |Use  |
+|---------------------|-----|
+|appsettings.json     |Configure authentication details |
+
+### Create an authentication details file
+
+In this tutorial, the *appsettings.json* file contains sensitive information, such as *client ID* and *client secret*. For security reasons, we don't recommend that you keep this information in the settings file. When embedding in your application, consider a more secure tool, such as [Azure Key Vault](/azure/key-vault/general/overview), to secure sensitive information.
+
+2. Change the following code in *appsettings.json*:
+
+    ```json
+"AzureAd": {
+  "AuthenticationMode": "ServicePrincipal", // set to ServicePrincipal for App Reg, or MasterUser for PBI username / password
+  "AuthorityUrl": "https://login.microsoftonline.com/organizations/",
+  "ClientId": "{{Client ID For PowerBI App Reg}}",
+  "ClientSecret": "{{Client Secret for PowerBI App Reg}}",
+  "TenantId": "{{PowerBI Tenant Id}}",
+  "ScopeBase": [ "https://analysis.windows.net/powerbi/api/.default" ],
+  "PbiUsername": "", // Only used for MasterUser auth mode
+  "PbiPassword": "" // ditto
+},
+"PowerBI": {
+  "WorkspaceId": "", // set to your PowerBI workspace ID
+  "ReportId": "" // Set to the Report ID of your desired Report
+},
+    ```
+
+3. Fill in the embedding parameter values obtained from [Step 2 - Get the embedding parameter values](#step-2---get-the-embedding-parameter-values).
+
+    * `Domain` - [Domain and tenant ID](#domain-and-tenant-id)
+    * `TenantId` - [Domain and tenant ID](#domain-and-tenant-id)
+    * `ClientId` - [Client ID](#client-id)
+    * `ClientSecret` - [Client secret](#client-secret)
+
+<a name='get-the-azure-ad-access-token-and-call-the-power-bi-service'></a>
+
+### Get the Microsoft Entra access token and call the Power BI service
+
+In order to embed Power BI content like reports and dashboards, your app needs to get an [Microsoft Entra token](embed-tokens.md#azure-ad-token). To get the token, you need a [configuration object](/javascript/api/overview/powerbi/embed-report#embed-a-new-report).
+
+## Step 4 - Customize the client-side filter
+
+For client-side implementation, you need to create or modify the files that are listed in the following table:
+
+|File                 |Use  |
+|---------------------|-----|
+|*PowerBI.razor*        |Contains the sample Blazor code for embedding a report|
+
+### Modify the filter for your embedded report
+
+Inside the PowerBI.razor page, you will find a code block that sets a filter for the Report view. This is an example of how to create a Report filter for an embedded report using the Finbuckle Context to filter data to the user's permissioned views.
+
+```javascript
+// Embed the report and display it within the div container.
+const report = powerbi.embed(reportContainer, config);
+
+const filter: models.IBasicFilter = {
+    $schema: "http://powerbi.com/product/schema#basic",
+    filterType: models.FilterType.Basic,
+    target: {
+        table: "Customer",
+        column: "Id"
+    },
+    operator: "In",
+    values: ["@CustomerId"] // Sample to filter based on a field. You would use @@CustomerId to set the value to the current CustomerId for example
+};
+// Replace report's filters with the same target data field.
+try {
+    await report.updateFilters(models.FiltersOperations.Replace, [filter]);
+    console.log("Report filters were replaced.");
+}
+catch (errors) {
+    console.log(errors);
+}
+```
+
+Here you can change the Filter object to set the value as desired. The @CustomerId will embed the Customer Id from the user context.
+
+
+## Step 6 - Run your application
+
+After you've followed all previous steps, you're ready to run your application. Try running your application, and experiment with the way your Power BI report is embedded. You can use the [Power BI embedded analytics Client APIs]() to enhance your app by using client-side APIs.
+
+> [!IMPORTANT]
+> If you used free embed trial tokens for development, you must buy a capacity for production. Until a capacity is purchased, the *Free trial version* banner continues to appear at the top of the embedded report.
+
+When your app is ready, you can [move your embedded app to production]().
