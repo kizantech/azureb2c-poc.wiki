@@ -4,8 +4,6 @@ In this tutorial, you learn how to embed a Power BI report in our sample .NET 8.
 
 In this tutorial, you learn how to embed:
 
->[!div class="checklist"]
->
 >* A Power BI report.
 >* In an embed-for-your-customers app.
 >* By using a *service principal*.
