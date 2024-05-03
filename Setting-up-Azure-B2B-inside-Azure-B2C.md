@@ -1,5 +1,5 @@
 ## Setting up the Azure B2B App Registration
-* Inside the Azure B2C portal, navigate to your Azure Entra Directory page
+* Inside your normal corporate Azure portal, navigate to your Azure Entra Directory page
 * Go to `App registrations` in the left nav.
 * Select the `New registration` button to create a new app registration
 * Name the B2B app with a user friendly name.
