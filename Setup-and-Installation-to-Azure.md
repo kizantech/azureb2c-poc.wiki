@@ -72,7 +72,7 @@ This should setup the database in your Azure SQL database instance that you conf
 
 ## Setup Azure B2C Policies
 ### Configure User Attributes
-Head to the `User attributes` section in the Azure B2C Dashboard. Here we are going to create 2 new attributes, name them `Invite Code` and `CustomerId` or something similar that makes sense for your use-case. The data type for these should most likely be a `String`, but can be changed to match your use. Enter a description that makes sense as well, as it is used for building the UI for users.
+Head to the `User attributes` section in the Azure B2C Dashboard. Here we are going to create 3 new attributes, name them `InviteCode`, 'DelegatedUserManagementRole' and `CustomerId` or something similar that makes sense for your use-case. The data type for these should most likely be a `String`, but can be changed to match your use. Enter a description that makes sense as well, as it is used for building the UI for users.
 
 ### Configure API Connector
 Navigate to the `API Connectors` and select `New API connector`. The display name of the API should be something meaningful, and the endpoint url should be set to: `https://{api_web_app}.azurewebsites.net/api/invitation/validate` where `{api_web_app}` is the name of your API Web App deployed. If you use a custom domain or private link, you'll need to fix the full URI as well. Authentication type can be set to Basic, and the username and password can be set to any value, as the sample API does not validate the values.
@@ -84,14 +84,13 @@ Navigate to the `API Connectors` and select `New API connector`. The display nam
 * Name the flow something unique and useful for future you. Notate this somewhere as `B2C_Signin_Policy` for future configuration use.
 * Select the Identity providers you wish to support. Setup your MFA as you wish.
 * Under the User Attributes and token claims section, select `Show more...`
-* Scroll down and select the following attributes as a minimum: `CustomerId, Invite Code`. Check both the Collect attribute, and Return claim boxes. You may want to allow users to change their Display Name as well, or collect and return other data for useful means.
+* Scroll down and select the following attributes as a minimum: `CustomerId, InviteCode, DelegatedUserManagementRole`. Check both the Collect attribute, and Return claim boxes. You may want to allow users to change their Display Name as well, or collect and return other data for useful means.
 * Click `Create` to continue. When the creation is finished, go to the `API connectors` settings page on the flow.
 * In the `Before Creating the user` drop down, select your API connector you configured.
 ![image](https://github.com/kizantech/azureb2c-poc/assets/1055990/6a6a5bb7-3570-43e4-9289-dad782f48854)
 * Go to `Customize->Page Layouts` in the settings, and select the `Local account sign up page`
 * Set the `Custom Page URI` to `https://{api_web_app}.azurewebsites.net/userAssert.html`.
 * Repeat this for the `Social account sign up page` Layout.
-
 
 ## Setup of the App Settings
 On the API Web app, go to the Configuration page, and set the following settings:
@@ -124,3 +123,15 @@ On the Blazor Web App, go to the Configuration Page, and set the following setti
 |ConnectionStrings__IdentityDatabase| Database connection string from above |
 |Finbuckle__MultiTenant__Stores__ConfigurationStore__Defaults__ConnectionString| Database connection string from above |
 |ClaimSettings__TenantIdClaimType| `extension_CustomerId`, replace the CustomerId value with whatever you named the Attribute |
+
+### Optional: Using Azure Managed Identities for Azure SQL Database Access:
+* to enable Azure Managed Identity access, on each web app, turn on the Managed Identity; see: [how to enable managed identity](https://learn.microsoft.com/en-us/azure/app-service/tutorial-connect-msi-sql-database?tabs=cli%2Cefcore%2Cdotnet#enable-managed-identity-on-app)
+* Use your favorite SQL client to connect to the database with your admin account used to setup the SQL database earlier. Then run the following script with the web app name as the account name to replace `<identity-name>`
+```sql
+CREATE USER [<identity-name>] FROM EXTERNAL PROVIDER;
+ALTER ROLE db_datareader ADD MEMBER [<identity-name>];
+ALTER ROLE db_datawriter ADD MEMBER [<identity-name>];
+ALTER ROLE db_ddladmin ADD MEMBER [<identity-name>];
+GO
+```
+For more details, see [Microsoft Docs](https://learn.microsoft.com/en-us/azure/app-service/tutorial-connect-msi-sql-database?tabs=cli%2Cefcore%2Cdotnet#enable-managed-identity-on-app)
