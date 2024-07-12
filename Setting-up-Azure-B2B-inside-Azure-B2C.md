@@ -13,6 +13,7 @@
 * Go to the `Identity providers` page in the settings
 * Click `New OpenId Connect provider` button at the top of the page.
 * Fill out the settings, any specific values are as follows: (if not noted, the value can be anything that you want)
+
 | Setting Name | Setting Value |
 |-------|-------|
 | Metadata Url | `https://login.microsoftonline.com/{b2btenant}.onmicrosoft.com/.well-known/openid-configuration` |
