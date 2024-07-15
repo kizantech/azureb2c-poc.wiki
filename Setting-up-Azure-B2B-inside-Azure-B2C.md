@@ -1,3 +1,23 @@
+## Add signing and encryption keys for Identity Experience Framework applications
+1. Sign in to the [Azure portal](https://portal.azure.com/).
+1. If you have access to multiple tenants, select the Settings icon in the top menu to switch to your Azure AD B2C tenant from the Directories + subscriptions menu.
+1. In the Azure portal, search for and select Azure AD B2C.
+1. On the overview page, under Policies, select Identity Experience Framework.
+## Create the signing key
+1. Select Policy Keys and then select Add.
+1. For Options, choose Generate.
+1. In Name, enter TokenSigningKeyContainer. The prefix B2C_1A_ might be added automatically.
+1. For Key type, select RSA.
+1. For Key usage, select Signature.
+1. Select Create.
+## Create the encryption key
+1. Select Policy Keys and then select Add.
+1. For Options, choose Generate.
+1. In Name, enter TokenEncryptionKeyContainer. The prefix B2C_1A_ might be added automatically.
+1. For Key type, select RSA.
+1. For Key usage, select Encryption.
+1. Select Create.
+
 ## Setting up the Azure B2B App Registration
 * Inside your normal corporate Azure portal, navigate to your Azure Entra Directory page
 * Go to `App registrations` in the left nav.
